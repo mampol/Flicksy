@@ -1623,8 +1623,13 @@ INT_PTR MemoDlgProc(HWND hDlg, UINT msg, WPARAM wp, LPARAM lp)
                 size_t memoIndex =
                     static_cast<size_t>(item.lParam);
 
-                if (memoIndex < 0)
+                //if (memoIndex < 0)
+                //    break;
+                if (memoIndex >=
+                    lpConfigContext->memoManager->GetMemoCount())
+                {
                     break;
+                }
 
                 if (MessageBox(
                     hDlg,
@@ -1636,11 +1641,25 @@ INT_PTR MemoDlgProc(HWND hDlg, UINT msg, WPARAM wp, LPARAM lp)
                 }
 
                 auto memo = lpConfigContext->memoManager->GetMemo(memoIndex);
+                /*
                 auto path = lpConfigContext->config->GetResolvedDataFolder() / memo.attachments[0];
                 if (!path.empty())
                 {
                     // remove attachment
                     std::filesystem::remove(path);
+                }
+                */
+                for (const auto& attachment : memo.attachments)
+                {
+                    auto path =
+                        lpConfigContext->config->GetResolvedDataFolder()
+                        / attachment;
+
+                    if (!path.empty())
+                    {
+                        std::error_code ec;
+                        std::filesystem::remove(path, ec);
+                    }
                 }
 
                 lpConfigContext->memoManager
