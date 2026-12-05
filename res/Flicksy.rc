@@ -52,8 +52,8 @@ END
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,6,1,0
- PRODUCTVERSION 0,6,1,0
+ FILEVERSION 0,6,1,1
+ PRODUCTVERSION 0,6,1,1
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x1L
@@ -70,12 +70,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "Pol"
             VALUE "FileDescription", "Flicksy for Windows"
-            VALUE "FileVersion", "0.6.1.0"
+            VALUE "FileVersion", "0.6.1.1"
             VALUE "InternalName", "Flicksy.exe"
             VALUE "LegalCopyright", "Copyright (C) 2026 Pol."
             VALUE "OriginalFilename", "Flicksy.exe"
             VALUE "ProductName", "Flicksy"
-            VALUE "ProductVersion", "0.6.1.0"
+            VALUE "ProductVersion", "0.6.1.1"
         END
     END
     BLOCK "VarFileInfo"
@@ -137,6 +137,8 @@ IDB_PNG6                PNG                     "006.png"
 IDB_PNG7                PNG                     "007.png"
 
 IDB_PNG8                PNG                     "008.png"
+
+IDB_PNG9                PNG                     "009.png"
 
 
 /////////////////////////////////////////////////////////////////////////////

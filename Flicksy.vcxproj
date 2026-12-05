@@ -60,6 +60,7 @@
     <ResourceCompile Include="res\Flicksy.rc" />
   </ItemGroup>
   <ItemGroup>
+    <Image Include="009.png" />
     <Image Include="res\001.ico" />
     <Image Include="res\001.png" />
     <Image Include="res\002.png" />
@@ -69,10 +70,18 @@
     <Image Include="res\006.png" />
     <Image Include="res\007.png" />
     <Image Include="res\008.png" />
+    <Image Include="res\009.png" />
     <Image Include="res\banner.png" />
   </ItemGroup>
   <ItemGroup>
+    <None Include=".gitignore" />
+    <None Include="README.md" />
+    <None Include="README_ja.md" />
     <None Include="res\flicksy.html" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="LICENSE.txt" />
+    <Text Include="THIRD_PARTY_LICENSES.txt" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>

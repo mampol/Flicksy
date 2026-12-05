@@ -54,6 +54,7 @@ static Gdiplus::Bitmap* ghImgListBtnHover;
 static Gdiplus::Bitmap* ghImgListBtnPressed;
 static Gdiplus::Bitmap* ghImgListBtnGrayed;
 static Gdiplus::Bitmap* ghImgListBtnPin;
+static Gdiplus::Bitmap* gpBitmapConfig;
 static ULONG_PTR ggdiplusToken = 0;
 static HFONT ghFontBold, ghFont;
 static HWND ghPopupQrWnd = nullptr;
@@ -163,6 +164,7 @@ static LRESULT OnMeasureItem(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp);
 static LRESULT OnDrawItem(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp);
 static LRESULT OnDrawStartStopBtn(HWND hWnd, LPDRAWITEMSTRUCT lpdis);
 static LRESULT OnDrawTopmost(HWND hWnd, LPDRAWITEMSTRUCT lpdis);
+static LRESULT OnDrawConfig(HWND hWnd, LPDRAWITEMSTRUCT lpdis);
 static LRESULT OnDrawListLogs(HWND hWnd, LPDRAWITEMSTRUCT lpdis);
 static LRESULT OnCommand(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp);
 static LRESULT OnCtlColor(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp);
@@ -715,6 +717,7 @@ void DrawQrPanel(HWND hWnd, HDC hdc, const CAppColorTheme& theme)
 			{
 				HDC memDC = CreateCompatibleDC(hdc);
 				HBITMAP old = static_cast<HBITMAP>(SelectObject(memDC, gQRcache.hBitmap));
+				SetStretchBltMode(hdc, COLORONCOLOR);
 				StretchBlt(hdc,
 					DpiScale(hWnd, 588), DpiScale(hWnd, 134),
 					DpiScale(hWnd, gQRcache.width), DpiScale(hWnd, gQRcache.height),
@@ -727,13 +730,13 @@ void DrawQrPanel(HWND hWnd, HDC hdc, const CAppColorTheme& theme)
 			}
 
 			SelectObject(hdc, ghFont);
-			RECT rc = { DpiScale(hWnd, 527), DpiScale(hWnd, 250), DpiScale(hWnd, 762), DpiScale(hWnd, 290) };
+			RECT rc = { 527, 250, 762, 290 };
 			DrawTextLine(hWnd, hdc, rc, gwstrShowURL, DT_SINGLELINE | DT_CENTER);
 		}
 		else {
 			SelectObject(hdc, ghFont);
 			wstr = _T("Server is stopped.\nStart the server to display the QR code.");
-			RECT rc = { DpiScale(hWnd, 542), DpiScale(hWnd, 137), DpiScale(hWnd, 724), DpiScale(hWnd, 294) };
+			RECT rc = { 542, 137, 724, 294 };
 			DrawTextLine(hWnd, hdc, rc, wstr, DT_WORDBREAK | DT_END_ELLIPSIS);
 		}
 	}
@@ -1187,6 +1190,7 @@ LRESULT OnCreateWindow(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 	ghImgListBtnGrayed = png.LoadPngBitmap(hInst, IDB_PNG5);
 	ghImgListBtnPin = png.LoadPngBitmap(hInst, IDB_PNG6);
 	gpBitmapBannerDark = png.LoadPngBitmap(hInst, IDB_PNG7);
+	gpBitmapConfig = png.LoadPngBitmap(hInst, IDB_PNG9);
 
 	HDC hdc = GetDC(hWnd);
 	ghFontBold = CreateFont(-MulDiv((INT_PTR)14, GetDeviceCaps(hdc, LOGPIXELSY), 72),
@@ -1332,6 +1336,19 @@ LRESULT OnCreateWindow(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 		(HMENU)IDC_CHECK_TOPMOST,
 		hInst,
 		nullptr);
+
+	HWND hConfig = CreateWindowEx(0,
+		_T("BUTTON"),
+		_T("&Config"),
+		WS_CHILD | WS_VISIBLE | BS_OWNERDRAW,
+		DpiScale(hWnd, 720),
+		DpiScale(hWnd, 11),
+		DpiScale(hWnd, 16),
+		DpiScale(hWnd, 16),
+		hWnd,
+		(HMENU)ID_CONFIG,
+		hInst,
+		nullptr);
 	/*
 	HWND hChk1 = CreateWindowEx(0,
 		_T("BUTTON"),
@@ -1463,6 +1480,13 @@ LRESULT OnDpiChanged(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 		DpiScale(hWnd, 16),
 		FALSE);
 
+	MoveWindow(GetDlgItem(hWnd, ID_CONFIG),
+		DpiScale(hWnd, 720),
+		DpiScale(hWnd, 11),
+		DpiScale(hWnd, 16),
+		DpiScale(hWnd, 16),
+		FALSE);
+
 	MoveWindow(GetDlgItem(hWnd, IDC_LIST_LOG),
 		DpiScale(hWnd, 32),
 		DpiScale(hWnd, 351),
@@ -1503,6 +1527,8 @@ LRESULT OnDrawItem(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 		return OnDrawStartStopBtn(hWnd, lpdis);
 	case IDC_CHECK_TOPMOST:
 		return OnDrawTopmost(hWnd, lpdis);
+	case ID_CONFIG:
+		return OnDrawConfig(hWnd, lpdis);
 	case IDC_LIST_LOG:
 		return OnDrawListLogs(hWnd, lpdis);
 	}
@@ -1622,6 +1648,23 @@ LRESULT OnDrawTopmost(HWND hWnd, LPDRAWITEMSTRUCT lpdis)
 		16, 16,
 		DpiScale(hWnd, 16),
 		DpiScale(hWnd, 16));
+	return 0L;
+}
+
+LRESULT OnDrawConfig(HWND hWnd, LPDRAWITEMSTRUCT lpdis)
+{
+	CAppColorTheme* pTheme = (CAppColorTheme*)GetProp(hWnd, CAPPCOLORTHEME);
+	if (!pTheme) return 0L;
+	FillRect(lpdis->hDC, &(lpdis->rcItem), pTheme->HeaderBrush());
+	if (!gpBitmapConfig) return 0L;
+	CPngResource png;
+	Gdiplus::Graphics g(lpdis->hDC);
+	png.DrawPng(
+		g,
+		gpBitmapConfig,
+		lpdis->rcItem.left,
+		lpdis->rcItem.top,
+		16, 16);
 	return 0L;
 }
 
@@ -2368,6 +2411,7 @@ LRESULT OnClose(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp)
 	if (ghImgListBtnGrayed) delete ghImgListBtnGrayed;
 	if (ghImgListBtnPin) delete ghImgListBtnPin;
 	if (gpBitmapBannerDark) delete gpBitmapBannerDark;
+	if (gpBitmapConfig) delete gpBitmapConfig;
 	if (ghFontBold) DeleteObject(ghFontBold);
 	if (ghFont) DeleteObject(ghFont);
 

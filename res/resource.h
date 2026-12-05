@@ -21,6 +21,7 @@
 #define IDD_MEMO_EDIT                   116
 #define IDB_PNG8                        118
 #define IDD_PASSBOX                     119
+#define IDB_PNG9                        121
 #define IDD_BTN_SYSTEM                  1001
 #define IDD_BTN_ACTION                  1002
 #define IDC_EDIT_WEBROOT                1003
@@ -80,7 +81,7 @@
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        121
+#define _APS_NEXT_RESOURCE_VALUE        122
 #define _APS_NEXT_COMMAND_VALUE         40015
 #define _APS_NEXT_CONTROL_VALUE         1031
 #define _APS_NEXT_SYMED_VALUE           101
